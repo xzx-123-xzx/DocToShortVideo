@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperFrames Scene</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Noto Sans SC", sans-serif;
+            width: 1080px;
+            height: 1920px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .scene {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 3rem;
+            color: white;
+            font-weight: 700;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            line-height: 1.4;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        .dialogue {
+            margin-top: 2rem;
+            font-size: 2.25rem;
+            color: #f1f5f9;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1.5rem 2rem;
+            border-radius: 1.5rem;
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="subtitle">{{ scene.content.subtitle if scene.content.subtitle else '' }}</div>
+        {% if scene.content.dialogue %}
+        <div class="dialogue">
+            <strong>{{ scene.content.dialogue.speaker }}：</strong>{{ scene.content.dialogue.text }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
