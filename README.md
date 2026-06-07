@@ -2,26 +2,39 @@
 
 AI 驱动的文档转短视频生成系统 - 将 PDF/DOCX/TXT 文档自动转换为精美的竖屏短视频
 
-[English](README.md) | 简体中文
+简体中文
 
 ---
 
 ## 项目简介
 
-**Doc2Drama** 是一套全链路自动化 AI 短剧生成智能体系统，基于 LangGraph 搭建多节点智能体工作流，结合 FastAPI 后端服务 + Streamlit 精美可视化前端，实现 **PDF/DOCX/TXT 文档上传 → 文本智能拆分 → 内容提炼 → 短剧剧本创作 → 标准化分镜脚本生成 → 自动产出 HyperFrames 动画 HTML → 一键渲染竖屏 MP4 短视频** 全流程无人值守自动化。
+**DocToShortVideo** 是一套全链路自动化 AI 短剧生成智能体系统，基于 LangGraph 搭建多节点智能体工作流，结合 FastAPI 后端服务 + Streamlit 精美可视化前端，实现 **PDF/DOCX/TXT 文档上传 → 文本智能拆分 → 内容提炼 → 短剧剧本创作 → 标准化分镜脚本生成 → 自动产出 HyperFrames 动画 HTML → 一键渲染竖屏 MP4 短视频** 全流程无人值守自动化。
 
 用户仅需上传科普、故事、文案类文档，系统依托大模型完成从原始文稿到成片短剧的全链路 AI 创作，依托 HyperFrames 网页动画渲染引擎自动生成 1080×1920 竖屏短视频，自带画面动画、台词字幕，无需剪辑软件、无需人工拆分脚本与制作画面，落地文档快速变现、知识科普短视频批量生产、自媒体内容自动化量产场景。
 
-## ✨ 核心特性
+## ✨ 核心功能
 
-- **📄 多格式支持** - 支持 PDF、DOCX、TXT 等主流文档格式
-- **🧠 AI 智能解析** - 深度理解文档内容，提取关键信息和结构
-- **✍️ 自动剧本生成** - AI 根据内容生成紧凑、有吸引力的短剧剧本
-- **🎬 专业分镜设计** - 自动生成包含场景、字幕、动画的分镜脚本
-- **🎨 精美视觉效果** - 支持淡入、滑动、缩放、打字机等动画效果
-- **📱 竖屏优化输出** - 输出 1080×1920 竖屏格式，适配短视频平台
-- **⚡ 实时进度追踪** - 全流程进度实时展示，状态一目了然
-- **🌙 深浅主题切换** - 支持深色/浅色模式，美观大方
+### 📄 文档处理
+- **多格式支持** - 支持 PDF、DOCX、TXT 等主流文档格式
+- **智能加载** - 自动检测文件类型并解析内容
+- **清洗切分** - 去除噪声字符，按语义智能切分文档
+
+### 🧠 AI 智能创作
+- **内容理解** - 深度理解文档内容，提取关键信息和结构
+- **剧情生成** - AI 根据内容生成紧凑、有吸引力的短剧剧本
+- **分镜设计** - 自动生成包含场景、字幕、动画的专业分镜脚本
+
+### 🎬 视频生成
+- **HTML 动画** - 自动生成 HyperFrames 动画模板
+- **视频渲染** - 一键渲染 1080×1920 竖屏 MP4
+- **精美特效** - 支持淡入、滑动、缩放等动画效果
+- **GPU 加速** - 支持 --workers 4 --gpu 参数，渲染速度提升 3-5 倍
+
+### 🎨 用户界面
+- **现代化 UI** - Streamlit 精美可视化界面
+- **实时进度** - 全流程进度实时展示，状态一目了然
+- **视频预览** - 生成完成后在线预览与下载
+- **深色主题** - 美观的深色渐变背景
 
 ## 🏗️ 系统架构
 
@@ -39,7 +52,7 @@ AI 驱动的文档转短视频生成系统 - 将 PDF/DOCX/TXT 文档自动转换
 │                           API 网关层                                  │
 │                    FastAPI 后端 (Port: 8000)                         │
 │    ┌────────────┐   ┌────────────┐   ┌────────────────────────────┐ │
-│    │ /upload    │   │ /status    │   │ /download                  │ │
+│    │ /upload    │   │ /task      │   │ /ws (WebSocket)          │ │
 │    └────────────┘   └────────────┘   └────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────┘
                                     │
@@ -60,17 +73,12 @@ AI 驱动的文档转短视频生成系统 - 将 PDF/DOCX/TXT 文档自动转换
                                     │
                                     ↓
 ┌──────────────────────────────────────────────────────────────────────┐
-│                           渲染引擎层                                  │
-│                    HyperFrames (HTML → MP4)                          │
-└──────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ↓
-┌──────────────────────────────────────────────────────────────────────┐
 │                           模型服务层                                  │
 │    ┌────────────────────────────┐  ┌────────────────────────────┐  │
-│    │   DeepSeek (文字生成)       │  │   Minmax (视频内容生成)     │  │
+│    │   DeepSeek (文字生成)       │  │   Minmax (文字生成)         │  │
 │    │   - 内容理解                │  │   - 剧情生成                │  │
-│    │   - 信息提取                │  │   - 分镜脚本                │  │
+│    │   - 剧情生成                │  │   - 分镜脚本                │  │
+│    │   - 分镜脚本                │  │                            │  │
 │    └────────────────────────────┘  └────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -81,38 +89,30 @@ AI 驱动的文档转短视频生成系统 - 将 PDF/DOCX/TXT 文档自动转换
 
 | 节点 | 名称 | 职责 | 模型 | 进度 |
 |------|------|------|------|------|
-| 1 | 文档加载 | 读取 PDF/DOCX/TXT 文件，提取原始文本 | - | 12% |
-| 2 | 文档清洗切分 | 去除噪声字符，按语义智能切分 | - | 13% |
-| 3 | 内容理解 | AI 深度分析，提取标题、要点、人物、事件 | DeepSeek | 12% |
-| 4 | 剧情生成 | 将内容改编成紧凑的短视频剧本 | Minmax | 13% |
-| 5 | 分镜脚本 | 生成详细的分镜脚本，包含场景、字幕、动画 | Minmax | 12% |
-| 6 | HTML 生成 | 生成 HyperFrames 动画模板 | - | 13% |
-| 7 | 视频渲染 | 将 HTML 动画渲染为 MP4 视频 | - | 12% |
-| 8 | 最终输出 | 打包结果，保存视频，更新任务状态 | - | 13% |
-
-### 视频生成流程
-
-```
-文档输入 → 智能解析 → 内容理解 → 剧本创作 → 分镜设计 → 动画渲染 → 视频输出
-    ↓         ↓          ↓          ↓          ↓          ↓         ↓
-  PDF等    文本提取    关键信息    剧情大纲    场景描述    HTML动画   MP4视频
-  格式                 提取                                    渲染
-```
+| 1 | [文档加载](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/document_loader.py) | 读取 PDF/DOCX/TXT 文件，提取原始文本 | - | 12% |
+| 2 | [文档清洗切分](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/document_cleaner.py) | 去除噪声字符，按语义智能切分 | - | 13% |
+| 3 | [内容理解](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/content_understanding.py) | AI 深度分析，提取标题、要点、人物、事件 | DeepSeek / Minmax | 12% |
+| 4 | [剧情生成](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/plot_generator.py) | 将内容改编成紧凑的短视频剧本，直接输出分镜 JSON | DeepSeek / Minmax | 13% |
+| 5 | [分镜脚本](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/storyboard_structurer.py) | 生成详细的分镜脚本，包含场景、字幕、动画 | DeepSeek / Minmax | 12% |
+| 6 | [HTML 生成](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/html_generator.py) | 生成 HyperFrames 动画 HTML，输出到 outputs/htmls/ | - | 13% |
+| 7 | [视频渲染](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/video_renderer.py) | 将 HTML 动画渲染为 MP4 视频，使用 Edge 浏览器 | - | 12% |
+| 8 | [最终输出](file:///d:/pycharm/daima/DocToShortVideo/ai_langgraph/nodes/output_node.py) | 打包结果，保存视频，更新任务状态 | - | 13% |
 
 ## 🛠️ 技术栈
 
 | 类别 | 技术 | 版本 | 说明 |
 |------|------|------|------|
-| **前端框架** | Streamlit | 1.32 | 现代化 Python Web 界面 |
-| **后端框架** | FastAPI | 0.110 | 高性能 REST API |
-| **工作流编排** | LangGraph | 0.1 | 智能体工作流 |
-| **文档解析** | PyPDF2 | 3.0 | PDF 文件处理 |
-| **文档解析** | python-docx | 1.1 | Word 文件处理 |
-| **HTTP 客户端** | httpx | 0.27 | 异步 API 调用 |
-| **环境配置** | pydantic-settings | 2.2 | 配置管理 |
-| **视频渲染** | HyperFrames | latest | HTML → MP4 |
-| **文字模型** | DeepSeek | - | 内容理解和分析 |
-| **视频模型** | Minmax | - | 剧情和分镜生成 |
+| **前端框架** | Streamlit | 1.40+ | 现代化 Python Web 界面 |
+| **后端框架** | FastAPI | 0.115+ | 高性能 REST API |
+| **工作流编排** | LangGraph | 0.2+ | 智能体工作流 |
+| **文档解析** | PyPDF | 5.0+ | PDF 文件处理 |
+| **文档解析** | python-docx | 1.1+ | Word 文件处理 |
+| **文本拆分** | langchain-text-splitters | 0.3+ | 智能文本切分 |
+| **HTTP 客户端** | requests | 2.32+ | API 调用 |
+| **环境配置** | python-dotenv | 1.0+ | 配置管理 |
+| **模板引擎** | Jinja2 | 3.1+ | HTML 模板渲染 |
+| **文字模型** | DeepSeek / Minmax | - | 双模型支持，可切换 |
+| **视频渲染** | HyperFrames CLI | - | 使用本机 Edge 浏览器渲染 |
 
 ## 💻 环境要求
 
@@ -122,25 +122,22 @@ AI 驱动的文档转短视频生成系统 - 将 PDF/DOCX/TXT 文档自动转换
 |------|----------|----------|------|
 | **CPU** | 2 核 | 4 核+ | 处理文档解析和 API 调用 |
 | **内存** | 4 GB | 8 GB+ | 保障流畅运行 |
-| **GPU** | ❌ 不需要 | - | 所有模型为云端 API |
+| **GPU** | ❌ 不需要 | NVIDIA GPU (可选) | GPU 加速视频渲染 |
 | **存储** | 10 GB | 20 GB+ | 用于临时文件和视频输出 |
 | **网络** | 稳定网络 | 高速网络 | 必须能访问 DeepSeek/Minmax API |
 
 ### 软件要求
 
 - **操作系统**: Windows 10+ / macOS 10.14+ / Linux (Ubuntu 20.04+)
-- **Python**: 3.11 或更高版本
+- **Python**: 3.10 或更高版本
 - **Node.js**: 18+ (用于 HyperFrames CLI)
-- **浏览器**: Chromium (HyperFrames 渲染依赖)
+- **Edge 浏览器**: Windows 自带 Edge 或手动安装
 
 ## 🚀 快速开始
 
-### 1. 克隆项目
+### 1. 项目目录
 
-```bash
-git clone https://github.com/your-repo/DocToShortVideo.git
-cd DocToShortVideo
-```
+项目目录已创建在：`d:\pycharm\daima\DocToShortVideo`
 
 ### 2. 创建虚拟环境
 
@@ -165,40 +162,35 @@ pip install -r requirements.txt
 ### 4. 安装 HyperFrames CLI
 
 ```bash
-# 全局安装 HyperFrames
+# 全局安装 HyperFrames CLI
 npm install -g hyperframes
-
-# 验证安装
-hyperframes --version
 ```
 
 ### 5. 配置环境变量
 
-创建 `.env` 文件：
+复制模板文件并填写配置：
+
+```bash
+# 复制环境变量模板
+cp .env.example .env
+```
+
+编辑 [`.env`](file:///d:/pycharm/daima/DocToShortVideo/.env.example) 文件：
 
 ```env
-# 项目配置
-PROJECT_NAME=DocToShortVideo
-PROJECT_VERSION=1.0.0
-
-# API 服务配置
-API_HOST=0.0.0.0
-API_PORT=8000
-STREAMLIT_PORT=8501
-
-# LLM 模型配置
+# LLM Configuration
+# 选择您的 LLM 提供商: deepseek 或 minmax
 LLM_PROVIDER=deepseek
 
-# DeepSeek API (用于内容理解和分析)
+# DeepSeek API (https://platform.deepseek.com/)
 DEEPSEEK_API_KEY=your_deepseek_api_key_here
-DEEPSEEK_API_URL=https://api.deepseek.com/v1/chat/completions
 
-# Minmax API (用于剧情和分镜生成)
+# Minmax API (https://api.minmax.chat/)
 MINMAX_API_KEY=your_minmax_api_key_here
-MINMAX_API_URL=https://api.minmax.chat/v1/chat/completions
 
-# HyperFrames 配置
-HYPERFRAMES_CLI_PATH=hyperframes
+# FastAPI Server Configuration
+FASTAPI_HOST=0.0.0.0
+FASTAPI_PORT=8000
 ```
 
 ### 6. 获取 API 密钥
@@ -219,48 +211,25 @@ HYPERFRAMES_CLI_PATH=hyperframes
 
 ### 7. 启动服务
 
-#### 方式一：分别启动（推荐开发模式）
+#### 方式一：使用启动脚本（推荐）
 
 ```bash
-# 终端 1: 启动 FastAPI 后端
-cd fastapi
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-
-# 终端 2: 启动 Streamlit 前端
-cd streamlit
-streamlit run app.py --server.port 8501
+python run.py
+# 选择 3 同时启动前后端
 ```
 
-#### 方式二：使用启动脚本
+#### 方式二：分别启动
 
-创建 `start.sh` (Linux/macOS):
+**终端 1 - 启动 FastAPI 后端**：
 
 ```bash
-#!/bin/bash
-
-# 启动后端
-cd fastapi
-uvicorn main:app --host 0.0.0.0 --port 8000 &
-BACKEND_PID=$!
-
-# 等待后端启动
-sleep 3
-
-# 启动前端
-cd ../streamlit
-streamlit run app.py --server.port 8501 &
-
-# 捕获终止信号
-trap "kill $BACKEND_PID" EXIT
+uvicorn ai_fastapi.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-创建 `start.bat` (Windows):
+**终端 2 - 启动 Streamlit 前端**：
 
-```batch
-@echo off
-start cmd /k "cd fastapi && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
-timeout /t 3
-start cmd /k "cd streamlit && streamlit run app.py --server.port 8501"
+```bash
+streamlit run ai_streamlit/app.py
 ```
 
 ### 8. 访问应用
@@ -275,18 +244,36 @@ start cmd /k "cd streamlit && streamlit run app.py --server.port 8501"
 ### 基本使用流程
 
 1. **打开应用** - 访问 http://localhost:8501
-2. **上传文档** - 点击上传按钮，选择 PDF/DOCX/TXT 文件
-3. **查看文件信息** - 可展开查看文件名、大小、类型
-4. **生成视频** - 点击"开始生成视频"按钮
-5. **等待处理** - 查看实时进度和状态
-6. **预览下载** - 视频生成完成后预览并下载
+2. **上传文档** - 点击上传区域，选择 PDF/DOCX/TXT 文件
+3. **开始生成** - 点击"🚀 开始生成"按钮
+4. **等待处理** - 查看实时进度条和状态更新
+5. **预览视频** - 视频生成完成后点击播放预览
+6. **下载结果** - 点击"📥 下载视频"按钮保存到本地
+
+### 界面功能
+
+#### 上传区域
+- 支持拖拽或点击选择文件
+- 显示已选择文件信息
+- 文件类型自动验证
+
+#### 进度追踪
+- 实时进度条 (0-100%)
+- 当前处理节点显示
+- 状态标签（处理中/成功/失败）
+- 实时消息提示
+
+#### 视频预览
+- 内置视频播放器
+- 播放/暂停/进度控制
+- 一键下载按钮
 
 ### API 调用示例
 
 #### 1. 上传文档
 
 ```bash
-curl -X POST "http://localhost:8000/documents/upload" \
+curl -X POST "http://localhost:8000/api/v1/upload" \
   -H "accept: application/json" \
   -F "file=@document.pdf"
 ```
@@ -295,65 +282,43 @@ curl -X POST "http://localhost:8000/documents/upload" \
 
 ```json
 {
-  "task_id": "task_a1b2c3d4_1712345678",
+  "task_id": "uuid-string",
   "status": "pending",
-  "message": "文档上传成功，任务已创建"
+  "message": "文档上传成功，任务已开始处理"
 }
 ```
 
 #### 2. 查询任务状态
 
 ```bash
-curl -X GET "http://localhost:8000/tasks/task_a1b2c3d4_1712345678/status"
+curl -X GET "http://localhost:8000/api/v1/task/uuid-string"
 ```
 
 响应：
 
 ```json
 {
-  "task_id": "task_a1b2c3d4_1712345678",
+  "task_id": "uuid-string",
   "status": "processing",
   "progress": 50,
-  "message": "短剧剧情生成完成",
-  "video_path": null,
-  "error": null
+  "current_node": "content_understanding",
+  "message": "正在理解文档内容...",
+  "error": null,
+  "video_path": null
 }
 ```
 
-#### 3. 下载视频
+#### WebSocket 实时状态
 
-```bash
-curl -X GET "http://localhost:8000/videos/task_a1b2c3d4_1712345678/download" \
-  -o video.mp4
-```
+```javascript
+// 连接 WebSocket
+const ws = new WebSocket('ws://localhost:8000/api/v1/ws/uuid-string');
 
-#### Python SDK 示例
-
-```python
-import requests
-
-# 上传文档
-with open("document.pdf", "rb") as f:
-    response = requests.post(
-        "http://localhost:8000/documents/upload",
-        files={"file": f}
-    )
-task_id = response.json()["task_id"]
-
-# 轮询状态
-import time
-while True:
-    status = requests.get(f"http://localhost:8000/tasks/{task_id}/status").json()
-    print(f"进度: {status['progress']}% - {status['message']}")
-    if status["status"] in ["completed", "failed"]:
-        break
-    time.sleep(2)
-
-# 下载视频
-if status["status"] == "completed":
-    video = requests.get(f"http://localhost:8000/videos/{task_id}/download")
-    with open("output.mp4", "wb") as f:
-        f.write(video.content)
+ws.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    console.log('进度:', data.progress + '%');
+    console.log('状态:', data.message);
+};
 ```
 
 ## 📁 项目结构
@@ -362,59 +327,72 @@ if status["status"] == "completed":
 DocToShortVideo/
 ├── common/                          # 公共模块
 │   ├── __init__.py
-│   ├── config.py                    # 配置管理 (Settings, get_llm_config)
-│   ├── utils.py                     # 工具函数 (generate_task_id, save_task_data)
-│   └── llm_providers.py             # LLM 提供商封装 (LLMProvider)
+│   ├── path_utils.py                # 路径工具类 (get_project_root, get_videos_dir)
+│   ├── config.py                    # 配置管理 (Config, get_config, load_config)
+│   ├── llm.py                       # LLM 提供商封装 (get_llm)
+│   ├── logger.py                    # 日志工具 (get_logger)
+│   ├── models.py                    # 数据模型 (Storyboard, StoryboardScene, TaskState)
+│   ├── constants.py                 # 常量 (TaskStatus, NodeNames)
+│   └── exceptions.py                # 自定义异常
 │
-├── langgraph/                       # LangGraph 工作流
+├── ai_langgraph/                    # LangGraph 工作流
 │   ├── __init__.py
-│   ├── schemas.py                   # 数据结构 (WorkflowState, StoryboardScript, etc.)
-│   ├── workflow.py                  # 工作流组装 (DocToShortVideoWorkflow)
+│   ├── prompts.py                   # 提示词模板
+│   ├── workflow.py                  # 工作流组装 (build_workflow, workflow_app)
+│   ├── render_utils.py              # HyperFrames 渲染工具
 │   └── nodes/                       # 8 个工作流节点
 │       ├── __init__.py
-│       ├── document_loader.py        # 节点1: 文档加载
+│       ├── document_loader.py       # 节点1: 文档加载
 │       ├── document_cleaner.py      # 节点2: 文档清洗切分
-│       ├── content_analyzer.py      # 节点3: 内容理解 (DeepSeek)
-│       ├── plot_generator.py        # 节点4: 剧情生成 (Minmax)
-│       ├── script_structurer.py     # 节点5: 分镜脚本 (Minmax)
+│       ├── content_understanding.py # 节点3: 内容理解
+│       ├── plot_generator.py        # 节点4: 剧情生成
+│       ├── storyboard_structurer.py # 节点5: 分镜脚本
 │       ├── html_generator.py        # 节点6: HTML 生成
 │       ├── video_renderer.py        # 节点7: 视频渲染
-│       └── final_output.py          # 节点8: 最终输出
+│       └── output_node.py           # 节点8: 最终输出
 │
-├── fastapi/                         # FastAPI 后端
+├── ai_fastapi/                      # FastAPI 后端
 │   ├── __init__.py
 │   ├── main.py                      # 应用入口 (app, CORS, routers)
-│   ├── schemas.py                   # API 数据模型
+│   ├── models/                      # API 数据模型
+│   │   ├── __init__.py
+│   │   ├── request.py               # 请求模型
+│   │   └── response.py              # 响应模型
 │   ├── services/                    # 业务服务层
 │   │   ├── __init__.py
-│   │   ├── document_service.py      # 文档处理服务
 │   │   └── task_service.py          # 任务管理服务
-│   └── routers/                    # API 路由
+│   └── api/                         # API 路由
 │       ├── __init__.py
-│       ├── documents.py            # /documents 路由
-│       ├── tasks.py                # /tasks 路由
-│       └── videos.py               # /videos 路由
+│       ├── routes.py                # HTTP 路由
+│       └── websocket.py             # WebSocket 路由
 │
-├── streamlit/                       # Streamlit 前端
+├── ai_streamlit/                    # Streamlit 前端
 │   ├── __init__.py
-│   ├── app.py                      # 主应用 (UI, 状态管理)
-│   ├── utils.py                    # 前端工具函数
-│   └── components/                 # UI 组件
-│       ├── __init__.py
-│       ├── file_uploader.py        # 文件上传组件
-│       ├── progress_bar.py         # 进度条组件
-│       └── video_player.py         # 视频播放器组件
+│   ├── app.py                       # 主应用 (UI, 状态管理)
+│   ├── styles.py                    # 自定义样式
+│   ├── pages/                       # 多页面 (预留)
+│   │   └── __init__.py
+│   └── components/                  # UI 组件 (预留)
+│       └── __init__.py
 │
-├── templates/                      # HTML 模板目录
-├── output/                         # 输出目录
-│   ├── tasks/                      # 任务数据 (JSON)
-│   └── videos/                     # 生成的视频 (MP4)
+├── templates/                       # 模板目录
+│   └── hyperframes/
+│       └── base_template.html       # HyperFrames 基础模板
 │
-├── .env                            # 环境变量配置
-├── .gitignore                      # Git 忽略规则
-├── requirements.txt                # Python 依赖
-├── README.md                       # 项目说明文档
-└── DEPLOYMENT.md                   # 部署详细文档
+├── outputs/                         # 输出目录
+│   ├── videos/                     # 生成的视频 (MP4)
+│   ├── scripts/                    # 分镜脚本 (JSON)
+│   ├── htmls/                      # 生成的 HTML 动画文件
+│   ├── tests/                      # 测试输出目录
+│   └── tasks/                      # 任务数据 (自动创建)
+│
+├── uploads/                        # 上传文件目录
+├── logs/                           # 日志目录
+│
+├── .env.example                    # 环境变量模板
+├── requirements.txt               # Python 依赖
+├── run.py                          # 启动脚本
+└── README.md                       # 项目说明文档
 ```
 
 ## ⚙️ 配置说明
@@ -423,26 +401,23 @@ DocToShortVideo/
 
 | 变量名 | 必填 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `PROJECT_NAME` | 否 | DocToShortVideo | 项目名称 |
-| `PROJECT_VERSION` | 否 | 1.0.0 | 版本号 |
-| `API_HOST` | 否 | 0.0.0.0 | API 服务地址 |
-| `API_PORT` | 否 | 8000 | API 服务端口 |
-| `STREAMLIT_PORT` | 否 | 8501 | 前端服务端口 |
-| `LLM_PROVIDER` | 否 | deepseek | 默认 LLM 提供商 |
+| `LLM_PROVIDER` | 否 | deepseek | 默认 LLM 提供商 (deepseek/minmax) |
 | `DEEPSEEK_API_KEY` | 是 | - | DeepSeek API 密钥 |
-| `DEEPSEEK_API_URL` | 否 | (默认) | DeepSeek API 地址 |
 | `MINMAX_API_KEY` | 是 | - | Minmax API 密钥 |
-| `MINMAX_API_URL` | 否 | (默认) | Minmax API 地址 |
-| `HYPERFRAMES_CLI_PATH` | 否 | hyperframes | HyperFrames CLI 路径 |
+| `FASTAPI_HOST` | 否 | 0.0.0.0 | API 服务地址 |
+| `FASTAPI_PORT` | 否 | 8000 | API 服务端口 |
 
-### 模型使用策略
+### 切换 LLM 提供商
 
-| 任务类型 | 使用模型 | 说明 |
-|----------|----------|------|
-| 内容理解 | DeepSeek | 文档分析、信息提取 |
-| 剧情生成 | Minmax | 短剧剧本创作 |
-| 分镜脚本 | Minmax | 分镜结构设计 |
-| 其他任务 | - | 不需要模型 |
+在 [`.env`](file:///d:/pycharm/daima/DocToShortVideo/.env.example) 文件中修改：
+
+```env
+# 使用 DeepSeek
+LLM_PROVIDER=deepseek
+
+# 或使用 Minmax
+LLM_PROVIDER=minmax
+```
 
 ## 📹 视频输出规格
 
@@ -454,7 +429,58 @@ DocToShortVideo/
 | **帧率** | 30 FPS | 流畅播放 |
 | **宽高比** | 9:16 | 竖屏比例 |
 | **字幕** | 内置 | 半透明背景圆角 |
-| **动画** | 支持 | fadeIn, slideUp, zoomIn, typewriter |
+| **浏览器** | Edge | 使用本机 Edge 渲染 |
+| **渲染加速** | --workers 4 --gpu | 3-5 倍速度提升 |
+
+## 🔧 HyperFrames 渲染配置
+
+### 渲染命令格式
+
+系统使用以下命令渲染视频：
+
+```bash
+hyperframes.cmd capture "file:///D:/path/to/html.html" -o "D:/path/to/output.mp4" --browser-executable "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --no-sandbox --workers 4 --gpu
+```
+
+### 关键参数说明
+
+| 参数 | 说明 |
+|------|------|
+| `capture` | HyperFrames 子命令，用于捕获页面 |
+| `file:///` | 本地文件协议，HTML 路径必须使用此协议 |
+| `--browser-executable` | 指定本机 Edge 浏览器路径 |
+| `--no-sandbox` | 禁用沙箱模式，避免权限问题 |
+| `--workers 4` | 使用 4 个 worker 加速渲染 |
+| `--gpu` | 启用 GPU 硬件加速 |
+
+### HTML 页面配置
+
+HTML 文件需要在 `<body>` 标签中配置 data 属性：
+
+```html
+<body data-composition-id="video" data-width="1080" data-height="1920" data-duration="30" data-fps="30">
+```
+
+## 📝 分镜脚本 JSON 格式
+
+```json
+{
+  "title": "短剧标题",
+  "total_duration": 45,
+  "resolution": "1080x1920",
+  "aspect_ratio": "9:16",
+  "scenes": [
+    {
+      "shot_id": 1,
+      "description": "场景描述内容",
+      "start": 0,
+      "duration": 15,
+      "subtitle": "字幕内容",
+      "camera_move": "固定/推/拉/摇/移"
+    }
+  ]
+}
+```
 
 ## 🔧 故障排除
 
@@ -462,48 +488,15 @@ DocToShortVideo/
 
 #### 1. LLM API 连接失败
 
-**症状**: 调用模型时报错 "LLM API error"
+**症状**: 调用模型时报错
 
 **解决方案**:
+- 检查网络连接是否正常
+- 验证 API Key 是否正确
+- 检查 `.env` 文件是否存在于项目根目录
+- 查看 `logs/app.log` 获取详细错误信息
 
-```bash
-# 检查网络连接
-ping api.deepseek.com
-ping api.minmax.chat
-
-# 验证 API 密钥
-curl -H "Authorization: Bearer YOUR_API_KEY" \
-  https://api.deepseek.com/v1/models
-```
-
-#### 2. 文档上传失败
-
-**症状**: 上传文件时提示 "不支持的文件类型"
-
-**解决方案**:
-
-- 确认文件格式为 PDF、DOCX 或 TXT
-- 检查文件大小是否超过限制
-- 验证文件名不包含特殊字符
-
-#### 3. 视频渲染失败
-
-**症状**: 渲染节点报错或超时
-
-**解决方案**:
-
-```bash
-# 确认 HyperFrames 已安装
-hyperframes --version
-
-# 确认 Chromium 已安装
-hyperframes check
-
-# 重新安装 HyperFrames
-npm install -g hyperframes@latest
-```
-
-#### 4. 端口被占用
+#### 2. 端口被占用
 
 **症状**: 服务启动时报错 "Port already in use"
 
@@ -511,83 +504,69 @@ npm install -g hyperframes@latest
 
 ```bash
 # Windows: 查找占用端口的进程
+netstat -ano | findstr :8000
 netstat -ano | findstr :8501
 taskkill /PID <PID> /F
-
-# Linux/macOS: 查找并终止进程
-lsof -i :8501
-kill -9 <PID>
 ```
 
-### 日志调试
+#### 3. 依赖安装失败
 
+**症状**: `pip install` 时报错
+
+**解决方案**:
+- 确保使用 Python 3.10+
+- 尝试使用国内镜像源：
 ```bash
-# 查看后端详细日志
-cd fastapi
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload --log-level debug
-
-# 查看任务数据
-cat output/tasks/<task_id>.json
-
-# 查看前端日志
-# 浏览器 F12 开发者工具 Console
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
+
+#### 4. 文件上传失败
+
+**症状**: 前端提示上传错误
+
+**解决方案**:
+- 确保后端服务正在运行
+- 检查文件大小（建议 100MB 以内）
+- 验证文件格式为 PDF、DOCX 或 TXT
+- 查看浏览器控制台 (F12) 获取错误详情
+
+#### 5. HyperFrames 渲染失败
+
+**症状**: 视频渲染节点报错 "HyperFrames CLI 未安装"
+
+**解决方案**:
+```bash
+# 确认 HyperFrames 已安装
+npm list -g hyperframes
+
+# 如果未安装，全局安装
+npm install -g hyperframes
+
+# 确认 Edge 浏览器存在
+dir "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
+#### 6. 渲染超时
+
+**症状**: HyperFrames 渲染超时
+
+**解决方案**:
+- 检查 HTML 文件是否过大
+- 确认 Edge 浏览器可以正常打开
+- 检查系统资源是否充足
 
 ## 🧪 开发指南
 
-### 添加新的 LLM 提供商
+### 添加新的工作流节点
 
-1. 在 `common/config.py` 中添加配置项
-2. 在 `get_llm_config` 函数中添加提供商映射
-3. 在 `common/llm_providers.py` 中更新模型常量
-4. 在工作流节点中调用 `LLMProvider(task_type="...")`
-
-### 添加新的文档格式支持
-
-1. 在 `common/utils.py` 的 `validate_file_type` 中添加扩展名
-2. 在 `langgraph/nodes/document_loader.py` 中添加加载器逻辑
+1. 在 `ai_langgraph/nodes/` 下创建新文件 `my_node.py`
+2. 实现节点函数：`def my_node(state: Dict[str, Any]) -> Dict[str, Any]`
+3. 在 `ai_langgraph/nodes/__init__.py` 中导出
+4. 在 `ai_langgraph/workflow.py` 中注册到工作流
 
 ### 自定义视频模板
 
-修改 `langgraph/nodes/html_generator.py` 中的 `HTML_TEMPLATE` 常量即可自定义 HTML 模板样式。
-
-## 📝 输出示例
-
-### 分镜脚本 JSON 格式
-
-```json
-{
-  "video_config": {
-    "width": 1080,
-    "height": 1920,
-    "duration": 45,
-    "fps": 30
-  },
-  "title": "短剧标题",
-  "description": "视频描述",
-  "scenes": [
-    {
-      "id": "scene_001",
-      "duration": 5,
-      "background": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-      "text": "故事开始...",
-      "text_style": {
-        "fontSize": "48px",
-        "color": "#ffffff",
-        "textAlign": "center"
-      },
-      "animation": "fadeIn",
-      "character": null
-    }
-  ],
-  "subtitles": [
-    {
-      "time": 0,
-      "text": "第一集：开篇"
-    }
-  ]
-}
-```
+修改 [`templates/hyperframes/base_template.html`](file:///d:/pycharm/daima/DocToShortVideo/templates/hyperframes/base_template.html) 即可自定义 HTML 模板样式。
 
 ## 📜 许可证
 
@@ -602,11 +581,6 @@ cat output/tasks/<task_id>.json
 3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
 4. 推送到分支 (`git push origin feature/AmazingFeature`)
 5. 创建 Pull Request
-
-## 📧 联系方式
-
-- 项目主页: https://github.com/your-repo/DocToShortVideo
-- 问题反馈: https://github.com/your-repo/DocToShortVideo/issues
 
 ---
 
