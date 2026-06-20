@@ -8,8 +8,12 @@ from typing import List, Optional
 import sys
 import os
 
-# 固定的 Edge 浏览器路径
-EDGE_PATH = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+sys.path.append(str(Path(__file__).parent.parent))
+from common.config import get_config
+
+# 从配置中读取 Edge 浏览器路径，支持 .env 自定义
+_config = get_config()
+EDGE_PATH = _config.edge_browser_path
 
 
 def check_edge_browser() -> bool:
