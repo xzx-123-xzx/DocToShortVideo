@@ -25,9 +25,9 @@ def get_llm(provider: str | None = None):
             )
         logger.info("Using DeepSeek API")
         return ChatOpenAI(
-            model="deepseek-chat",
+            model="deepseek-v4-pro",
             api_key=api_key,
-            base_url="https://api.deepseek.com/v1",
+            base_url="https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             temperature=0.7,
             timeout=30,
             max_retries=2,

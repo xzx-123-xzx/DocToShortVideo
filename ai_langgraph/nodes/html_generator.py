@@ -64,7 +64,10 @@ def generate_combined_html(storyboard: Dict, task_id: str) -> str:
     bg_colors = ["#1a1a2e", "#2d3748", "#1e3a5f", "#4a1a55", "#1a4a3e"]
 
     # 生成每个镜头的div
+    # HyperFrames 要求带时序的元素声明 class="clip" 和 data-start/data-duration，
+    # data-start 为各镜头时长的累加偏移
     scene_divs = []
+    start_time = 0
     for idx, scene in enumerate(scenes):
         bg_color = bg_colors[idx % len(bg_colors)]
         description = scene.get("description", "")
@@ -73,7 +76,7 @@ def generate_combined_html(storyboard: Dict, task_id: str) -> str:
         camera_move = scene.get("camera_move", "固定镜头")
 
         scene_div = f'''
-        <div class="scene" id="scene-{idx+1}" data-duration="{duration}">
+        <div class="scene clip" id="scene-{idx+1}" data-start="{start_time}" data-duration="{duration}">
             <div class="scene-content" style="background-color: {bg_color};">
                 <div class="camera-info">{camera_move}</div>
                 <div class="description">{description}</div>
@@ -81,6 +84,7 @@ def generate_combined_html(storyboard: Dict, task_id: str) -> str:
             </div>
         </div>'''
         scene_divs.append(scene_div)
+        start_time += duration
 
     html = f'''<!DOCTYPE html>
 <html lang="zh-CN">
@@ -89,6 +93,17 @@ def generate_combined_html(storyboard: Dict, task_id: str) -> str:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
     <style>
+        /* 系统字体声明：满足 HyperFrames 字体检查（无需字体文件） */
+        @font-face {{
+            font-family: 'Microsoft YaHei';
+            src: local('Microsoft YaHei');
+        }}
+
+        @font-face {{
+            font-family: 'PingFang SC';
+            src: local('PingFang SC');
+        }}
+
         * {{
             margin: 0;
             padding: 0;
@@ -207,7 +222,7 @@ def generate_combined_html(storyboard: Dict, task_id: str) -> str:
         }}
     </style>
 </head>
-<body data-composition-id="video" data-width="1080" data-height="1920" data-duration="{total_duration}" data-fps="30">
+<body data-composition-id="video" data-width="1080" data-height="1920" data-duration="{total_duration}" data-fps="30" data-start="0" data-no-timeline>
     {''.join(scene_divs)}
 
     <div class="watermark">DocToShortVideo AI</div>
@@ -260,6 +275,17 @@ def generate_single_html(scene: Dict, scene_idx: int, task_id: str) -> str:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>镜头 {scene_idx + 1}</title>
     <style>
+        /* 系统字体声明：满足 HyperFrames 字体检查（无需字体文件） */
+        @font-face {{
+            font-family: 'Microsoft YaHei';
+            src: local('Microsoft YaHei');
+        }}
+
+        @font-face {{
+            font-family: 'PingFang SC';
+            src: local('PingFang SC');
+        }}
+
         * {{
             margin: 0;
             padding: 0;
@@ -322,7 +348,7 @@ def generate_single_html(scene: Dict, scene_idx: int, task_id: str) -> str:
         }}
     </style>
 </head>
-<body data-composition-id="video" data-width="1080" data-height="1920" data-duration="{duration}" data-fps="30">
+<body data-composition-id="video" data-width="1080" data-height="1920" data-duration="{duration}" data-fps="30" data-start="0" data-no-timeline>
     <div class="container">
         <div class="camera-info">{camera_move}</div>
         <div class="description">{description}</div>

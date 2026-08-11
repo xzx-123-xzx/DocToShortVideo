@@ -1,0 +1,37 @@
+# DocToShortVideo - Python 依赖
+# Python 3.10+
+
+# ==================== 前端框架 ====================
+streamlit>=1.40.0              # 现代化 Python Web 界面
+
+# ==================== 后端框架 ====================
+fastapi>=0.115.0               # 高性能 REST API
+uvicorn>=0.30.0                # ASGI 服务器，用于运行 FastAPI
+python-multipart>=0.0.9        # FastAPI 文件上传支持
+websockets>=12.0               # WebSocket 支持（任务实时进度推送）
+
+# ==================== 工作流编排 ====================
+langgraph>=0.2.0               # 智能体工作流
+
+# ==================== LangChain 生态 ====================
+langchain-openai>=0.2.0        # OpenAI 兼容接口（DeepSeek / Minmax）
+langchain-core>=0.3.0          # LangChain 核心（PromptTemplate、OutputParser）
+langchain-community>=0.3.0     # 社区组件（PyPDFLoader、Docx2txtLoader）
+langchain-text-splitters>=0.3.0 # 智能文本切分（RecursiveCharacterTextSplitter）
+
+# ==================== 文档解析 ====================
+pypdf>=5.0.0                   # PDF 文件处理
+python-docx>=1.1.0             # Word (.docx) 文件处理
+docx2txt>=0.8                  # Docx2txtLoader 依赖
+
+# ==================== 数据模型 / 校验 ====================
+pydantic>=2.0.0                # 数据模型校验（FastAPI 配套）
+
+# ==================== HTTP 客户端 ====================
+requests>=2.32.0               # API 调用
+
+# ==================== 环境配置 ====================
+python-dotenv>=1.0.0           # .env 配置管理
+
+# ==================== 模板引擎 ====================
+Jinja2>=3.1.0                  # HTML 模板渲染
